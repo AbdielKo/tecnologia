@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "Eterazama API",
+    "_postman_id": "11111111-2222-3333-4444-555555555555",
+    "description": "Colección de pruebas Eterazama",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "tripId", "value": "" },
+    { "key": "bookingId", "value": "" }
+  ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/api/health" } },
+    {
+      "name": "Auth - Register (user)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": { "mode": "raw", "raw": "{\n  \"name\":\"Juan\",\n  \"email\":\"juan@test.com\",\n  \"password\":\"123456\"\n}" }
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "var json = pm.response.json();",
+            "if (json.token) { pm.collectionVariables.set('token', json.token); }"
+          ],
+          "type": "text/javascript"
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": { "mode": "raw", "raw": "{\n  \"email\":\"juan@test.com\",\n  \"password\":\"123456\"\n}" }
+      }
+    },
+    {
+      "name": "Users - List (admin)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "Trips - Create (admin/secretary)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "var t = pm.response.json().data;",
+            "if (t && t._id) { pm.collectionVariables.set('tripId', t._id); }"
+          ],
+          "type": "text/javascript"
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/trips",
+        "body": { "mode": "raw", "raw": "{\n  \"origin\":\"Cochabamba\",\n  \"destination\":\"Santa Cruz\",\n  \"departureTime\":\"2025-11-30T08:00:00.000Z\",\n  \"capacity\":40,\n  \"price\":70\n}" }
+      }
+    },
+    { "name": "Trips - List", "request": { "method": "GET", "url": "{{baseUrl}}/api/trips" } },
+    {
+      "name": "Trips - Update (admin/secretary)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/trips/{{tripId}}",
+        "body": { "mode": "raw", "raw": "{\n  \"price\": 75\n}" }
+      }
+    },
+    {
+      "name": "Bookings - Create",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "var b = pm.response.json().data;",
+            "if (b && b._id) { pm.collectionVariables.set('bookingId', b._id); }"
+          ],
+          "type": "text/javascript"
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/bookings",
+        "body": { "mode": "raw", "raw": "{\n  \"trip\":\"{{tripId}}\",\n  \"seats\":2\n}" }
+      }
+    },
+    {
+      "name": "Bookings - My",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/bookings/my"
+      }
+    },
+    {
+      "name": "Bookings - List (admin/secretary)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/bookings"
+      }
+    },
+    {
+      "name": "Bookings - Cancel",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel"
+      }
+    }
+  ]
+}
